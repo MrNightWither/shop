@@ -1,0 +1,134 @@
+/* NightWither Shop – Slider und Scroll-Bewegung (15.11.2026)
+   Zurücksetzen: in index.html die zwei Zeilen mit „bewegung“ entfernen. Dann ist alles wie vorher. */
+
+/* ---------- Fortschritt beim Scrollen (goldene Linie unter der Leiste) ---------- */
+.bar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+  transform: scaleX(var(--prog, 0)); transform-origin: left;
+  pointer-events: none;
+}
+
+/* ---------- Leiste: Unterstrich wächst beim Überfahren ---------- */
+.bar-nav a { position: relative; padding: 6px 0; }
+.bar-nav a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: right; transition: transform 0.35s var(--ease);
+}
+.bar-nav a:hover::after, .bar-nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+
+/* ---------- Goldknopf: Lichtstreifen beim Überfahren ---------- */
+.btn-gold { position: relative; overflow: hidden; }
+.btn-gold::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 0.75s var(--ease);
+  pointer-events: none;
+}
+.btn-gold:hover::before, .btn-gold:focus-visible::before { transform: translateX(330%) skewX(-18deg); }
+.btn-gold[disabled]::before, .btn-gold.off::before { display: none; }
+
+/* ---------- Krone: ruhiges Glimmen ---------- */
+.hero-mark::before {
+  content: ''; position: absolute; inset: -38% -45%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(201, 168, 76, 0.22), transparent 72%);
+  animation: glimmen 5.5s ease-in-out infinite;
+}
+@keyframes glimmen { 0%, 100% { opacity: 0.45; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+
+/* ---------- Einblenden beim Scrollen (Klassen setzt bewegung.js) ---------- */
+.rv {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.7s ease var(--rv-d, 0ms), transform 0.8s var(--ease) var(--rv-d, 0ms);
+}
+.rv.rv-in { opacity: 1; transform: none; }
+/* Der Schnitt liegt auf der inneren Hülle: Ein ganz weggeschnittenes Element gilt für den Browser als unsichtbar und würde nie eingeblendet */
+.rv-h .rv-hi {
+  display: block;
+  clip-path: inset(0 0 100% 0); transform: translateY(0.3em);
+  transition: clip-path 0.9s var(--ease) var(--rv-d, 0ms), transform 0.9s var(--ease) var(--rv-d, 0ms);
+}
+.rv-h.rv-in .rv-hi { clip-path: inset(-0.15em 0 -0.15em 0); transform: none; }
+
+/* ---------- Kollektion als Slider, solange nur „Bald“-Karten da sind ---------- */
+.grid.is-slider {
+  display: flex; gap: clamp(14px, 2vw, 24px);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin-inline: calc(var(--pad) * -1); padding: 6px var(--pad) 10px;
+  scroll-padding-inline: var(--pad);
+  cursor: grab;
+}
+.grid.is-slider::-webkit-scrollbar { display: none; }
+.grid.is-slider:focus-visible { outline-offset: -2px; }
+.grid.is-slider .card { flex: 0 0 clamp(250px, 29vw, 380px); scroll-snap-align: start; }
+.grid.is-slider .soon .card-media { aspect-ratio: 4 / 5; flex: none; }
+.grid.is-slider .soon .ico { width: 52%; }
+.grid.is-slider .soon .soon-name { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+.grid.is-slider.zieht { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+
+.slider-nav { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+.slider-line { position: relative; flex: 1; height: 2px; background: var(--line); overflow: hidden; }
+.slider-line i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); transition: transform 0.15s linear; }
+.slider-count { font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.06em; color: var(--ash); font-variant-numeric: tabular-nums; min-width: 4.2em; text-align: right; }
+.slider-count b { color: var(--gold); font-weight: 700; }
+.slider-btn {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  border: 1px solid rgba(237, 234, 226, 0.22); border-radius: 2px;
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+.slider-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--bone); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease), stroke 0.2s; }
+.slider-btn:hover:not([disabled]) { border-color: var(--gold); background: var(--gold); }
+.slider-btn:hover:not([disabled]) svg { stroke: var(--black); }
+.slider-btn.vor:hover:not([disabled]) svg { transform: translateX(3px); }
+.slider-btn.zurueck:hover:not([disabled]) svg { transform: translateX(-3px); }
+.slider-btn[disabled] { opacity: 0.3; cursor: default; }
+
+/* ---------- Fakten-Leiste (am Handy zum Wischen) ---------- */
+.facts { max-width: 1320px; margin: 0 auto; padding: 0 var(--pad) clamp(48px, 7vw, 96px); }
+.facts ul { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts li { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-content: start; padding: 26px 20px 26px 0; }
+.facts li + li { border-left: 1px solid var(--line); padding-left: 20px; }
+.facts svg { grid-row: span 2; width: 28px; height: 28px; margin-top: 2px; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.facts strong { font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.03em; }
+.facts span { color: var(--ash); font-size: 0.9rem; line-height: 1.45; }
+
+/* ---------- Ablauf: schneller sichtbar, Zahlen füllen sich kurz ---------- */
+.steps.in .steps-list li:nth-child(2) { transition-delay: 0.15s; }
+.steps.in .steps-list li:nth-child(3) { transition-delay: 0.3s; }
+.steps.in .step-no { animation: zahl 1.4s ease 0.2s both; }
+.steps.in li:nth-child(2) .step-no { animation-delay: 0.35s; }
+.steps.in li:nth-child(3) .step-no { animation-delay: 0.5s; }
+@keyframes zahl { 0% { color: transparent; } 45% { color: rgba(201, 168, 76, 0.85); } 100% { color: rgba(201, 168, 76, 0.12); } }
+
+/* ---------- Fragen: Antwort gleitet auf ---------- */
+.faq summary { transition: color 0.2s; }
+.faq summary:hover { color: var(--gold-hi); }
+.faq details[open] p { animation: antwort 0.45s var(--ease); }
+@keyframes antwort { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Fußzeile ---------- */
+.foot-links a { transition: color 0.2s, transform 0.3s var(--ease); }
+.foot-links a:hover { transform: translateY(-2px); }
+
+@media (max-width: 900px) {
+  .facts ul {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad);
+  }
+  .facts ul::-webkit-scrollbar { display: none; }
+  .facts li { flex: 0 0 min(76vw, 300px); scroll-snap-align: start; }
+}
+@media (max-width: 560px) {
+  .grid.is-slider .card { flex-basis: 74vw; }
+  .slider-btn { width: 44px; height: 44px; }
+  .slider-count { min-width: 3.6em; font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mark::before { animation: none; }
+  .rv, .rv-h .rv-hi { opacity: 1; transform: none; clip-path: none; }
+  .btn-gold::before { display: none; }
+  .steps.in .step-no { animation: none; }
+}

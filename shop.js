@@ -822,7 +822,8 @@ function storyWords() {
     ticking = false;
     const r = p.getBoundingClientRect();
     const vh = window.innerHeight;
-    const progress = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
+    /* 15.11.2026: leuchtet früher und schneller auf, vorher wirkte der Satz beim Scrollen lange halb leer (0.85 / 0.5) */
+    const progress = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.4)));
     const n = Math.round(progress * spans.length);
     spans.forEach((s, i) => s.classList.toggle('lit', i < n));
   };
