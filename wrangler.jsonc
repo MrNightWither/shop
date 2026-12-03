@@ -1,0 +1,13 @@
+// Cloudflare-Einstellungen fuer shop.nightwither.de
+// html_handling "none": Adressen wie /widerruf.html bleiben genau so (keine Umleitung).
+{
+  "name": "nightwither-shop",
+  "compatibility_date": "2026-12-03",
+  "main": "cloudflare-worker.js",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}
